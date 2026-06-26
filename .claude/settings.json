@@ -2,9 +2,8 @@
   "permissions": {
     "allow": [
       "Bash(git *)",
-
       "Bash(make*)",
-
+      "Bash(GCC_PATH=* make*)",
       "Bash(ls*)",
       "Bash(find*)",
       "Bash(cat*)",
@@ -14,12 +13,13 @@
       "Bash(mv*)",
       "Bash(sync)",
       "Bash(lsblk*)",
-
+      "Bash(lsusb*)",
+      "Bash(udisksctl *)",
       "Bash(~/.local/share/gcc-arm-none-eabi/*/bin/*)",
-
       "Bash(grep*)",
       "Bash(bash *)",
-      "Bash(g++*)"
+      "Bash(g++*)",
+      "Bash(./test_*)"
     ],
     "ask": [
       "Bash(curl*)",
