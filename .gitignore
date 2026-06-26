@@ -10,5 +10,11 @@ build/
 *.o
 *.d
 
+# Test binaries (compiled by aurora-morse/tests/Makefile)
+aurora-morse/tests/test_clock
+aurora-morse/tests/test_config
+aurora-morse/tests/test_envelope
+aurora-morse/tests/test_pattern
+
 # macOS
 .DS_Store
