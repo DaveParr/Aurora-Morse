@@ -25,6 +25,8 @@ static const Pattern patterns[] = {
 static constexpr int NUM_PATTERNS = 3;
 
 static int current_pattern_index = 0;
+volatile int reset_flash_blocks = 0;
+volatile int clock_flash_blocks = 0;
 
 void AudioCallback(AudioHandle::InputBuffer in,
                    AudioHandle::OutputBuffer out,
@@ -34,7 +36,21 @@ void AudioCallback(AudioHandle::InputBuffer in,
 
     clk.tick(hw.GetGateTrig(GATE_FREEZE), size);
 
+    if (reset_flash_blocks > 0) reset_flash_blocks--;
+    if (clock_flash_blocks > 0) clock_flash_blocks--;
+
+    bool reset_trig = hw.GetGateTrig(GATE_REVERSE) || hw.GetButton(SW_REVERSE).RisingEdge();
+    if (reset_trig) {
+        player.reset();
+        reset_flash_blocks = 100;
+        if (clk.periodSamples() > 0) {
+            size_t dur = (size_t)player.currentStepLength() * clk.periodSamples();
+            envelope.attack(dur);
+        }
+    }
+
     if (clk.hasTicked()) {
+        clock_flash_blocks = 20;
         player.onTick();
         if (player.didAdvance() && clk.periodSamples() > 0) {
             size_t dur = (size_t)player.currentStepLength() * clk.periodSamples();
@@ -62,6 +78,9 @@ int main(void)
     while (1)
     {
         hw.ClearLeds();
+
+        if (reset_flash_blocks > 0) hw.SetLed(LED_REVERSE, 1.f, 1.f, 1.f);
+        if (clock_flash_blocks > 0) hw.SetLed(LED_FREEZE,  1.f, 1.f, 1.f);
 
         int new_index = (int)(hw.GetKnobValue(KNOB_WARP) * (float)NUM_PATTERNS);
         if (new_index >= NUM_PATTERNS) new_index = NUM_PATTERNS - 1;
