@@ -22,6 +22,17 @@ struct PatternPlayer {
         }
     }
 
+    void reset() {
+        if (pendingPattern_) {
+            pattern_        = pendingPattern_;
+            pendingPattern_ = nullptr;
+        }
+        currentStep_ = 0;
+        tickCount_   = 0;
+        didAdvance_  = true;
+        didEverTick_ = true;
+    }
+
     void onTick() {
         didAdvance_ = false;
 

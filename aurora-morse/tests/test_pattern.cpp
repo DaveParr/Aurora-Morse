@@ -1,6 +1,5 @@
 #define DOCTEST_CONFIG_IMPLEMENT_WITH_MAIN
 #include "doctest.h"
-#include "config.h"
 #include "pattern.h"
 
 static Pattern makePattern(std::vector<int> steps) {
@@ -87,4 +86,51 @@ TEST_CASE("currentStepLength returns correct value") {
     pp.setPattern(&pat);
     pp.onTick();
     CHECK(pp.currentStepLength() == 4);
+}
+
+TEST_CASE("reset returns to step 0 with didAdvance true mid-pattern") {
+    PatternPlayer pp;
+    Pattern pat = makePattern({3, 2});
+    pp.setPattern(&pat);
+    pp.onTick();  // step 0 starts
+    pp.onTick();
+    pp.onTick();
+    pp.onTick();  // step 1 starts
+    CHECK(pp.currentStep() == 1);
+    pp.reset();
+    CHECK(pp.currentStep() == 0);
+    CHECK(pp.didAdvance() == true);
+}
+
+TEST_CASE("after reset tick count restarts so step advances after full step length") {
+    PatternPlayer pp;
+    Pattern pat = makePattern({3, 2});
+    pp.setPattern(&pat);
+    pp.onTick();  // step 0 starts
+    pp.onTick();
+    pp.onTick();
+    pp.onTick();  // step 1 starts
+    pp.reset();
+    CHECK(pp.currentStep() == 0);
+    pp.onTick();  // tick 1 of step 0
+    CHECK(pp.currentStep() == 0);
+    CHECK(pp.didAdvance() == false);
+    pp.onTick();  // tick 2 of step 0
+    CHECK(pp.currentStep() == 0);
+    pp.onTick();  // tick 3 → advance to step 1
+    CHECK(pp.currentStep() == 1);
+    CHECK(pp.didAdvance() == true);
+}
+
+TEST_CASE("reset applies pending pattern immediately") {
+    PatternPlayer pp;
+    Pattern patA = makePattern({3, 3});
+    Pattern patB = makePattern({2, 2});
+    pp.setPattern(&patA);
+    pp.onTick();          // step 0 of patA starts
+    pp.setPattern(&patB); // pending
+    pp.reset();
+    CHECK(pp.currentStep() == 0);
+    CHECK(pp.currentStepLength() == 2);  // patB step 0
+    CHECK(pp.didAdvance() == true);
 }
