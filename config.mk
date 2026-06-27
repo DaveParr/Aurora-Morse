@@ -9,3 +9,5 @@ _CONFIG_MK_DIR := $(dir $(abspath $(lastword $(MAKEFILE_LIST))))
 
 AURORA_SDK_DIR ?= $(_CONFIG_MK_DIR)lib/Aurora-SDK
 LIBDAISY_DIR   ?= $(AURORA_SDK_DIR)/libs/libDaisy
+
+FIRMWARE_VERSION ?= $(shell (git describe --tags --exact-match 2>/dev/null || echo dev) | sed 's/^v//')
