@@ -23,6 +23,7 @@ static const Pattern patterns[] = {
     {"triplet feel",      0.66f, {2, 2, 2, 6}},
 };
 static constexpr int NUM_PATTERNS = 3;
+static constexpr float kHysteresis = 0.05f;
 
 static int current_pattern_index = 0;
 volatile int reset_flash_blocks = 0;
@@ -82,8 +83,9 @@ int main(void)
         if (reset_flash_blocks > 0) hw.SetLed(LED_REVERSE, 1.f, 1.f, 1.f);
         if (clock_flash_blocks > 0) hw.SetLed(LED_FREEZE,  1.f, 1.f, 1.f);
 
-        int new_index = (int)(hw.GetKnobValue(KNOB_WARP) * (float)NUM_PATTERNS);
-        if (new_index >= NUM_PATTERNS) new_index = NUM_PATTERNS - 1;
+        float position = std::max(0.0f, std::min(1.0f,
+            hw.GetKnobValue(KNOB_TIME) + hw.GetCvValue(CV_TIME)));
+        int new_index = selectPatternIndex(position, current_pattern_index, NUM_PATTERNS, kHysteresis);
 
         if (new_index != current_pattern_index) {
             current_pattern_index = new_index;

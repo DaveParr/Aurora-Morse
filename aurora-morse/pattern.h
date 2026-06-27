@@ -73,3 +73,14 @@ private:
     bool didAdvance_;
     bool didEverTick_;
 };
+
+inline int selectPatternIndex(float position, int current, int count, float hysteresis) {
+    float low  = (float)current / count - hysteresis;
+    float high = (float)(current + 1) / count + hysteresis;
+    if (position >= low && position < high)
+        return current;
+    int nominal = (int)(position * count);
+    if (nominal >= count) nominal = count - 1;
+    if (nominal < 0)      nominal = 0;
+    return nominal;
+}

@@ -134,3 +134,31 @@ TEST_CASE("reset applies pending pattern immediately") {
     CHECK(pp.currentStepLength() == 2);  // patB step 0
     CHECK(pp.didAdvance() == true);
 }
+
+TEST_CASE("selectPatternIndex: basic mapping outside current band") {
+    // far from current — snaps to nominal
+    CHECK(selectPatternIndex(0.1f, 1, 3, 0.05f) == 0);
+    CHECK(selectPatternIndex(0.5f, 0, 3, 0.05f) == 1);
+    CHECK(selectPatternIndex(0.9f, 1, 3, 0.05f) == 2);
+}
+
+TEST_CASE("selectPatternIndex: stays on current within hysteresis band") {
+    // 0.34 is just past the 0.333 nominal threshold but within band [−0.05, 0.38)
+    CHECK(selectPatternIndex(0.34f, 0, 3, 0.05f) == 0);
+    // 0.30 is just below the 0.333 nominal threshold but within band [0.28, 0.72)
+    CHECK(selectPatternIndex(0.30f, 1, 3, 0.05f) == 1);
+}
+
+TEST_CASE("selectPatternIndex: switches when clearly past threshold + hysteresis") {
+    // 0.40 is past 0.333 + 0.05 = 0.383, leaves band [-0.05, 0.38)
+    CHECK(selectPatternIndex(0.40f, 0, 3, 0.05f) == 1);
+    // 0.25 is below 0.333 - 0.05 = 0.283, leaves band [0.28, 0.72)
+    CHECK(selectPatternIndex(0.25f, 1, 3, 0.05f) == 0);
+}
+
+TEST_CASE("selectPatternIndex: edge cases") {
+    CHECK(selectPatternIndex(0.0f, 0, 3, 0.05f) == 0);   // floor
+    CHECK(selectPatternIndex(1.0f, 2, 3, 0.05f) == 2);   // ceiling
+    // position=1.0, current=0: outside band, nominal = clamp(3,0,2) = 2
+    CHECK(selectPatternIndex(1.0f, 0, 3, 0.05f) == 2);
+}
