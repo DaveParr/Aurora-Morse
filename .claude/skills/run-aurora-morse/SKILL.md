@@ -35,7 +35,7 @@ make libdaisy
 make build PROJECT=aurora-morse
 ```
 
-The output binary is `<PROJECT>/build/<PROJECT>-<FIRMWARE_VERSION>.bin`. On untagged commits `FIRMWARE_VERSION` is `dev`, so local builds produce `aurora-morse/build/aurora-morse-dev.bin`. On a commit tagged `v1.0.0`, the binary would be `aurora-morse-1.0.0.bin`.
+The output binary is `<PROJECT>/build/<PROJECT>-<FIRMWARE_VERSION>.bin`. On untagged commits `FIRMWARE_VERSION` is `dev`, so local builds produce `aurora-morse/build/aurora-morse-dev.bin`. On a commit tagged `v1.0.0`, the binary would be `aurora-morse/build/aurora-morse-1.0.0.bin`.
 
 ## Flash
 
