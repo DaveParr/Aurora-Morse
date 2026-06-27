@@ -82,17 +82,6 @@ make flash PROJECT=<PROJECT> MOUNT=<MOUNT>
 
 This copies `<PROJECT>/build/<PROJECT>.bin` to the USB root and calls `sync`.
 
-### Step 3b — Copy config file (aurora-morse only)
-
-`aurora-morse` reads `aurora-morse.json` from the USB root at boot. Copy it alongside the `.bin`:
-
-```bash
-cp aurora-morse.json <MOUNT>/
-sync
-```
-
-The file lives at the repo root. The module reads it once at startup; the USB drive can be ejected afterwards. If the file is missing or malformed, the firmware falls back to a single hardcoded pattern `{ hue: 0.0, steps: [3, 3, 2] }`.
-
 ### Step 4 — Eject
 
 Find the device node for the mount point (the `NAME` column from `lsblk`), then unmount the partition and power off the device:
