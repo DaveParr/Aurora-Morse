@@ -3,6 +3,7 @@
 #include "clock.h"
 #include "pattern.h"
 #include "envelope.h"
+#include "clock_ratio.h"
 
 using namespace daisy;
 using namespace aurora;
@@ -10,6 +11,7 @@ using namespace aurora;
 Hardware hw;
 
 Clock         clk;
+ClockRatio    ratio;
 PatternPlayer player;
 Envelope      envelope;
 
@@ -25,6 +27,16 @@ static const Pattern patterns[] = {
 static constexpr int NUM_PATTERNS = 3;
 static constexpr float kHysteresis = 0.05f;
 
+static const Rgb kRatioColours[ClockRatio::kNumRatios] = {
+    {0.3f, 0.0f, 1.0f},  // /8: deep violet
+    {0.0f, 0.2f, 1.0f},  // /4: blue
+    {0.4f, 0.8f, 1.0f},  // /2: light blue
+    {1.0f, 1.0f, 1.0f},  // x1: white
+    {1.0f, 1.0f, 0.0f},  // x2: yellow
+    {1.0f, 0.4f, 0.0f},  // x4: orange
+    {1.0f, 0.0f, 0.0f},  // x8: red
+};
+
 static int current_pattern_index = 0;
 volatile int reset_flash_blocks = 0;
 volatile int clock_flash_blocks = 0;
@@ -35,7 +47,11 @@ void AudioCallback(AudioHandle::InputBuffer in,
 {
     hw.ProcessAllControls();
 
+    if (hw.GetButton(SW_SHIFT).Pressed() && hw.GetButton(SW_FREEZE).RisingEdge())
+        ratio.stepRatio();
+
     clk.tick(hw.GetGateTrig(GATE_FREEZE), size);
+    ratio.update(clk.hasTicked(), clk.periodSamples(), size);
 
     if (reset_flash_blocks > 0) reset_flash_blocks--;
     if (clock_flash_blocks > 0) clock_flash_blocks--;
@@ -44,17 +60,17 @@ void AudioCallback(AudioHandle::InputBuffer in,
     if (reset_trig) {
         player.reset();
         reset_flash_blocks = 100;
-        if (clk.periodSamples() > 0) {
-            size_t dur = (size_t)player.currentStepLength() * clk.periodSamples();
+        if (ratio.effectivePeriodSamples() > 0) {
+            size_t dur = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
             envelope.attack(dur);
         }
     }
 
-    if (clk.hasTicked()) {
+    if (ratio.hasTicked()) {
         clock_flash_blocks = 20;
         player.onTick();
-        if (player.didAdvance() && clk.periodSamples() > 0) {
-            size_t dur = (size_t)player.currentStepLength() * clk.periodSamples();
+        if (player.didAdvance() && ratio.effectivePeriodSamples() > 0) {
+            size_t dur = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
             envelope.attack(dur);
         }
     }
@@ -81,7 +97,12 @@ int main(void)
         hw.ClearLeds();
 
         if (reset_flash_blocks > 0) hw.SetLed(LED_REVERSE, 1.f, 1.f, 1.f);
-        if (clock_flash_blocks > 0) hw.SetLed(LED_FREEZE,  1.f, 1.f, 1.f);
+        if (hw.GetButton(SW_SHIFT).Pressed()) {
+            Rgb c = kRatioColours[ratio.ratioIndex()];
+            hw.SetLed(LED_FREEZE, c.r, c.g, c.b);
+        } else if (clock_flash_blocks > 0) {
+            hw.SetLed(LED_FREEZE, 1.f, 1.f, 1.f);
+        }
 
         float position = std::max(0.0f, std::min(1.0f,
             hw.GetKnobValue(KNOB_TIME) + hw.GetCvValue(CV_TIME)));
