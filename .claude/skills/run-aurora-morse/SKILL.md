@@ -27,18 +27,15 @@ If either is missing, build them (one-time, takes ~2 minutes):
 
 ```bash
 make libdaisy
-make -C lib/Aurora-SDK/libs/DaisySP GCC_PATH=<GCC_PATH>
 ```
-
-Note: `make libdaisy` only builds libDaisy. DaisySP has no root-level target and must be built directly as shown above.
 
 ## Build
 
 ```bash
-make build PROJECT=hello-aurora
+make build PROJECT=aurora-morse
 ```
 
-Replace `hello-aurora` with the target subdirectory name. The output is `<PROJECT>/build/<PROJECT>.bin`.
+The output binary is `<PROJECT>/build/<PROJECT>-<FIRMWARE_VERSION>.bin`. On untagged commits `FIRMWARE_VERSION` is `dev`, so local builds produce `aurora-morse/build/aurora-morse-dev.bin`. On a commit tagged `v1.0.0`, the binary would be `aurora-morse-1.0.0.bin`.
 
 ## Flash
 
@@ -80,18 +77,7 @@ Do not proceed with two `.bin` files on the drive without explicit instruction.
 make flash PROJECT=<PROJECT> MOUNT=<MOUNT>
 ```
 
-This copies `<PROJECT>/build/<PROJECT>.bin` to the USB root and calls `sync`.
-
-### Step 3b — Copy config file (aurora-morse only)
-
-`aurora-morse` reads `aurora-morse.json` from the USB root at boot. Copy it alongside the `.bin`:
-
-```bash
-cp aurora-morse.json <MOUNT>/
-sync
-```
-
-The file lives at the repo root. The module reads it once at startup; the USB drive can be ejected afterwards. If the file is missing or malformed, the firmware falls back to a single hardcoded pattern `{ hue: 0.0, steps: [3, 3, 2] }`.
+This copies `<PROJECT>/build/<PROJECT>-<FIRMWARE_VERSION>.bin` to the USB root and calls `sync`. The version is resolved automatically from the current git state.
 
 ### Step 4 — Eject
 
@@ -109,7 +95,7 @@ For example, if `lsblk` showed `sdb1` mounted at `<MOUNT>`, the device is `sdb` 
 After a boot cycle, the Aurora writes to `<MOUNT>/daisy_boot_log.txt` (where `<MOUNT>` is the USB mount point). Each successful flash appends a numbered line:
 
 ```
-1. Successfully flashed file "hello-aurora.bin" to address 0x90040000
+1. Successfully flashed file "aurora-morse-dev.bin" to address 0x90040000
 ```
 
 If the line for your `.bin` doesn't appear after power-cycling, the bootloader did not see the file. Common causes:
@@ -121,7 +107,6 @@ If the line for your `.bin` doesn't appear after power-cycling, the bootloader d
 
 ## Gotchas
 
-- **`make libdaisy` does not build DaisySP.** The linker needs both `libdaisy.a` and `libdaisysp.a`. Build DaisySP separately on first setup or after SDK updates.
 - **The USB label and mount path vary.** Do not assume a fixed label (e.g. `AURORA`) or username in the mount path. Always use `lsblk` to find the current mount point and treat it as `<MOUNT>`.
 - **Trash counts.** Files in `.Trash-1000/` on the USB are not in the root and do not affect flashing, but they do consume space on the 953 MB drive.
 - **`BOOT_SRAM` app type.** Projects use `APP_TYPE = BOOT_SRAM`, meaning firmware runs from SRAM after the bootloader copies it. The linker script is `STM32H750IB_sram.lds`. Do not use the QSPI flash linker script for these projects.
