@@ -56,13 +56,17 @@ void AudioCallback(AudioHandle::InputBuffer in,
     if (reset_flash_blocks > 0) reset_flash_blocks--;
     if (clock_flash_blocks > 0) clock_flash_blocks--;
 
+    float blur = hw.GetKnobValue(KNOB_BLUR);
+
     bool reset_trig = hw.GetGateTrig(GATE_REVERSE) || hw.GetButton(SW_REVERSE).RisingEdge();
     if (reset_trig) {
         player.reset();
         reset_flash_blocks = 100;
         if (ratio.effectivePeriodSamples() > 0) {
-            size_t dur = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
-            envelope.attack(dur);
+            size_t stepSamples  = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
+            size_t attackSamples = (size_t)(blur * (float)stepSamples);
+            size_t decaySamples  = stepSamples - attackSamples;
+            envelope.trigger(attackSamples, decaySamples);
         }
     }
 
@@ -70,8 +74,10 @@ void AudioCallback(AudioHandle::InputBuffer in,
         clock_flash_blocks = 20;
         player.onTick();
         if (player.didAdvance() && ratio.effectivePeriodSamples() > 0) {
-            size_t dur = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
-            envelope.attack(dur);
+            size_t stepSamples   = (size_t)player.currentStepLength() * ratio.effectivePeriodSamples();
+            size_t attackSamples = (size_t)(blur * (float)stepSamples);
+            size_t decaySamples  = stepSamples - attackSamples;
+            envelope.trigger(attackSamples, decaySamples);
         }
     }
 
