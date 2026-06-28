@@ -7,10 +7,10 @@ Rhythmic VCA firmware for the [Qu-Bit Aurora](https://www.qubitelectronics.com/s
 Aurora Morse turns the Aurora into a clock-driven rhythmic gate. Plug a clock into the Freeze jack and audio into the inputs — the module opens and closes an internal VCA on a dotted rhythm pattern, shaping the audio into syncopated pulses.
 
 - **Rhythmic gating** — the VCA fires on each pattern step with an attack-decay envelope whose shape is set by the Blur knob
-- **Three built-in patterns** selectable by knob or CV:
-  - *Dotted-8th groove* — step lengths `[3, 2, 3, 4, 4]`
-  - *Slow pulse* — step lengths `[6, 2, 8]`
-  - *Triplet feel* — step lengths `[2, 2, 2, 6]`
+- **Twelve built-in patterns** selectable by knob or CV, organised into three groups:
+  - *Simple* — straight 8th (1 bar), dotted quarter (3 bars)
+  - *Groove* — slow pulse, dotted-8th groove, triplet feel (3 bars), dotted-8th fill (2 bars)
+  - *Dotted-8th + quarter* — six variants across 1-bar and 2-bar phrase lengths with different fill endings
 - **Clock ratio** — divide or multiply the incoming clock: /8, /4, /2, ×1, ×2, ×4, ×8
 - **Pattern reset** — snap back to step 1 via gate or button
 - **Stereo** — independent left and right VCA; audio left-normaled by hardware
@@ -40,7 +40,7 @@ Pre-built firmware is available on the [Releases page](https://github.com/DavePa
 
 | Knob | Function |
 |------|----------|
-| Time | Pattern selection — sweeps continuously across the three patterns |
+| Time | Pattern selection — sweeps continuously across the twelve patterns |
 | Mix | Output level — scales VCA peak amplitude (fully CCW = silent) |
 | Blur | Envelope peak position — fully CCW: instant attack + full decay; fully CW: full attack ramp + instant drop |
 | Warp, Atmosphere | Unused |

@@ -20,11 +20,23 @@ static const Leds arc_leds[6] = {
 };
 
 static const Pattern patterns[] = {
-    {"dotted-8th groove", 0.00f, {3, 2, 3, 4, 4}},
-    {"slow pulse",        0.33f, {6, 2, 8}},
-    {"triplet feel",      0.66f, {2, 2, 2, 6}},
+    // simple
+    {"straight 8th",      0.05f, {2, 2, 2, 2, 2, 2, 2, 2}},               // 1 bar
+    {"dotted quarter",    0.12f, {6, 6, 6, 6, 6, 6, 6, 6}},               // 3 bars
+    // groove
+    {"slow pulse",        0.22f, {6, 2, 8}},                               // 1 bar
+    {"dotted-8th groove", 0.30f, {3, 2, 3, 4, 4}},                        // 1 bar
+    {"triplet feel",      0.38f, {2,2,2,6, 2,2,2,6, 2,2,2,6, 2,2,2,6}},  // 3 bars
+    {"dotted-8th fill",   0.45f, {3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2}},     // 2 bars
+    // dotted-8th + quarter
+    {"8q-1b qtr+d8",      0.55f, {3,6, 4,3}},                             // 1 bar
+    {"8q-1b dq+16th",     0.62f, {3,6, 6,1}},                             // 1 bar
+    {"8q-1b tie",         0.68f, {3,6, 7}},                                // 1 bar
+    {"8q-2b d8+8th",      0.75f, {3,6, 3,6, 3,6, 3,2}},                  // 2 bars
+    {"8q-2b qtr+16th",    0.82f, {3,6, 3,6, 3,6, 4,1}},                  // 2 bars
+    {"8q-2b tie",         0.88f, {3,6, 3,6, 3,6, 5}},                     // 2 bars
 };
-static constexpr int NUM_PATTERNS = 3;
+static constexpr int NUM_PATTERNS = sizeof(patterns) / sizeof(patterns[0]);
 static constexpr float kHysteresis = 0.05f;
 
 static const Rgb kRatioColours[ClockRatio::kNumRatios] = {
