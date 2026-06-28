@@ -6,7 +6,7 @@ Rhythmic VCA firmware for the [Qu-Bit Aurora](https://www.qubitelectronics.com/s
 
 Aurora Morse turns the Aurora into a clock-driven rhythmic gate. Plug a clock into the Freeze jack and audio into the inputs — the module opens and closes an internal VCA on a dotted rhythm pattern, shaping the audio into syncopated pulses.
 
-- **Rhythmic gating** — the VCA fires on each pattern step with instant attack and linear decay to silence over the note duration
+- **Rhythmic gating** — the VCA fires on each pattern step with an attack-decay envelope whose shape is set by the Blur knob
 - **Three built-in patterns** selectable by knob or CV:
   - *Dotted-8th groove* — step lengths `[3, 2, 3, 4, 4]`
   - *Slow pulse* — step lengths `[6, 2, 8]`
@@ -42,7 +42,8 @@ Pre-built firmware is available on the [Releases page](https://github.com/DavePa
 |------|----------|
 | Time | Pattern selection — sweeps continuously across the three patterns |
 | Mix | Output level — scales VCA peak amplitude (fully CCW = silent) |
-| Blur, Warp, Atmosphere | Unused |
+| Blur | Envelope peak position — fully CCW: instant attack + full decay; fully CW: full attack ramp + instant drop |
+| Warp, Atmosphere | Unused |
 
 ### Buttons
 
@@ -64,7 +65,7 @@ Pre-built firmware is available on the [Releases page](https://github.com/DavePa
 
 ### Audio
 
-The Freeze gate clock drives the pattern player. On each step advance, the VCA fires: amplitude jumps to the Mix level and decays linearly to zero over the full step duration. The result is a rhythmic gating effect — more staccato on shorter steps, more legato on longer ones.
+The Freeze gate clock drives the pattern player. On each step advance, the VCA fires an attack-decay envelope that always spans the full step duration. The Blur knob sets where the peak falls: fully CCW snaps immediately to the peak then decays (staccato feel), fully CW ramps up through the whole step then drops (swell feel), noon gives a symmetric triangle. Mix scales the overall amplitude.
 
 Pattern selection (Time knob + CV) is continuous with hysteresis to prevent jitter at boundaries.
 
