@@ -119,12 +119,9 @@ int main(void)
             player.setPattern(&patterns[current_pattern_index]);
         }
 
-        const Pattern& pat       = patterns[current_pattern_index];
-        int            num_steps = (int)pat.steps.size();
-        int            step      = player.currentStep();
-        int            led_idx   = num_steps > 0
-                                       ? std::min((step * 6) / num_steps, 5)
-                                       : 0;
+        const Pattern& pat     = patterns[current_pattern_index];
+        int            step    = player.currentStep();
+        int            led_idx = stepToLedIndex(step);
         float brightness = envelope.currentAmplitude();
         Rgb   c          = hsvToRgb(pat.hue, 1.f, brightness);
         hw.SetLed(arc_leds[led_idx], c.r, c.g, c.b);

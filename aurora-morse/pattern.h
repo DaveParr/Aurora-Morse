@@ -74,6 +74,10 @@ private:
     bool didEverTick_;
 };
 
+inline int stepToLedIndex(int step) {
+    return step % 6;
+}
+
 inline int selectPatternIndex(float position, int current, int count, float hysteresis) {
     float low  = (float)current / count - hysteresis;
     float high = (float)(current + 1) / count + hysteresis;

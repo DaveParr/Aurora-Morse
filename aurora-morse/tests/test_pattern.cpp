@@ -156,6 +156,19 @@ TEST_CASE("selectPatternIndex: switches when clearly past threshold + hysteresis
     CHECK(selectPatternIndex(0.25f, 1, 3, 0.05f) == 0);
 }
 
+TEST_CASE("stepToLedIndex: each step maps to its own LED") {
+    CHECK(stepToLedIndex(0) == 0);
+    CHECK(stepToLedIndex(1) == 1);
+    CHECK(stepToLedIndex(5) == 5);
+}
+
+TEST_CASE("stepToLedIndex: wraps after 6 steps") {
+    CHECK(stepToLedIndex(6)  == 0);
+    CHECK(stepToLedIndex(7)  == 1);
+    CHECK(stepToLedIndex(11) == 5);
+    CHECK(stepToLedIndex(12) == 0);
+}
+
 TEST_CASE("selectPatternIndex: edge cases") {
     CHECK(selectPatternIndex(0.0f, 0, 3, 0.05f) == 0);   // floor
     CHECK(selectPatternIndex(1.0f, 2, 3, 0.05f) == 2);   // ceiling
